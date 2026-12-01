@@ -1,6 +1,6 @@
 [package]
 name = "yzpzcode"
-version = "5.50.0"
+version = "5.51.0"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2021"

@@ -410,6 +410,7 @@ html.animations-disabled *::after {
   --md-bq-border: #51504a;
   --md-bq-text: #b7b5a6;
   --md-bq-bg: linear-gradient(90deg, rgba(216, 119, 87, 0.09), transparent 72%);
+  --md-bq-bg-rtl: linear-gradient(270deg, rgba(216, 119, 87, 0.09), transparent 72%);
   --md-code-bg: #303030;
   --md-code-border: #3e3e38;
   --md-code-text: #c3c1ba;
@@ -486,6 +487,7 @@ html.animations-disabled *::after {
   --md-strong: #141412;
   --md-bq-text: #56554e;
   --md-bq-bg: linear-gradient(90deg, rgba(168, 69, 31, 0.07), transparent 72%);
+  --md-bq-bg-rtl: linear-gradient(270deg, rgba(168, 69, 31, 0.07), transparent 72%);
   --md-code-bg: #f1f0ec;
   --md-code-border: #dedcd5;
   --md-code-text: #3a3936;
@@ -551,6 +553,7 @@ html.animations-disabled *::after {
   --md-strong: #2d2a26;
   --md-bq-text: #6b655c;
   --md-bq-bg: linear-gradient(90deg, rgba(193, 95, 60, 0.08), transparent 72%);
+  --md-bq-bg-rtl: linear-gradient(270deg, rgba(193, 95, 60, 0.08), transparent 72%);
   --md-code-bg: #f2efe7;
   --md-code-border: #e3ded2;
   --md-code-text: #433d35;
@@ -664,12 +667,16 @@ html.animations-disabled *::after {
 .markdown-dark .md-content h1::after {
   content: "";
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   bottom: -1px;
   width: 4.5rem;
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.markdown-dark .md-content h1[dir="rtl"]::after {
+  background: linear-gradient(270deg, var(--accent), transparent);
 }
 
 .markdown-dark .md-content h2 {
@@ -690,7 +697,7 @@ html.animations-disabled *::after {
   display: inline-block;
   width: 3px;
   height: 0.82em;
-  margin-right: 0.5em;
+  margin-inline-end: 0.5em;
   border-radius: 2px;
   background: var(--accent);
   vertical-align: -0.06em;
@@ -736,11 +743,18 @@ html.animations-disabled *::after {
 .markdown-dark .md-content blockquote {
   position: relative;
   margin: 1.5em 0;
-  padding: 1.1em 1.4em 1.1em 1.5em;
-  border-left: 3px solid var(--accent);
+  padding-block: 1.1em;
+  padding-inline: 1.5em 1.4em;
+  border-inline-start: 3px solid var(--accent);
   border-radius: 0 10px 10px 0;
   background: var(--md-bq-bg, linear-gradient(90deg, rgba(216, 119, 87, 0.09), transparent 72%));
   color: var(--md-bq-text);
+}
+
+/* Right-to-left quote: the accent bar is on the right, so the tint starts there. */
+.markdown-dark .md-content blockquote[dir="rtl"] {
+  border-radius: 10px 0 0 10px;
+  background: var(--md-bq-bg-rtl, linear-gradient(270deg, rgba(216, 119, 87, 0.09), transparent 72%));
 }
 
 .markdown-dark .md-content blockquote > :first-child {
@@ -755,12 +769,17 @@ html.animations-disabled *::after {
 .markdown-dark .md-content ul,
 .markdown-dark .md-content ol {
   margin: 0.85em 0;
-  padding-left: 1.6em;
+  padding-inline-start: 1.6em;
+}
+
+/* A list with items in both directions: bullets can sit on either side. */
+.markdown-dark .md-content .md-bidi-mixed {
+  padding-inline: 1.6em;
 }
 
 .markdown-dark .md-content li {
   margin: 0.35em 0;
-  padding-left: 0.15em;
+  padding-inline-start: 0.15em;
 }
 
 .markdown-dark .md-content li::marker {
@@ -768,7 +787,7 @@ html.animations-disabled *::after {
 }
 
 .markdown-dark .md-content li > input[type="checkbox"] {
-  margin-right: 0.4em;
+  margin-inline-end: 0.4em;
   accent-color: var(--accent);
   width: 14px;
   height: 14px;
@@ -783,6 +802,14 @@ html.animations-disabled *::after {
   padding: 0.12em 0.42em;
   font-size: 0.88em;
   color: var(--md-inline-code, #f0a48c);
+  /* Code reads left to right even inside Arabic text, without reordering it. */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Arabic letters join; letter spacing pulls them apart. */
+.markdown-dark .md-content [dir="rtl"] {
+  letter-spacing: normal;
 }
 
 /* Horizontal rule */
@@ -848,8 +875,12 @@ html.animations-disabled *::after {
 
 /* GitHub alerts: > [!NOTE] / [!TIP] / [!IMPORTANT] / [!WARNING] / [!CAUTION] */
 .markdown-dark .md-content blockquote.md-alert {
-  border-left-color: var(--md-alert);
+  border-inline-start-color: var(--md-alert);
   background: linear-gradient(90deg, color-mix(in srgb, var(--md-alert) 10%, transparent), transparent 72%);
+}
+
+.markdown-dark .md-content blockquote.md-alert[dir="rtl"] {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--md-alert) 10%, transparent), transparent 72%);
 }
 
 .markdown-dark .md-content .md-alert-note { --md-alert: #4493f8; }
@@ -941,9 +972,9 @@ html.animations-disabled *::after {
 /* Permalinks */
 .markdown-dark .md-content .md-anchor {
   position: absolute;
-  left: -1.05em;
+  inset-inline-start: -1.05em;
   width: 1em;
-  text-align: right;
+  text-align: end;
   color: var(--accent);
   text-decoration: none;
   font-weight: 500;
@@ -1112,6 +1143,9 @@ html.animations-disabled *::after {
 /* Code blocks — layered card with header bar */
 .md-code-wrapper {
   position: relative;
+  /* Code blocks stay left to right inside Arabic lists and quotes. */
+  direction: ltr;
+  unicode-bidi: isolate;
   margin: 1.5em 0;
   border: 1px solid var(--md-pre-border);
   border-radius: 10px;
@@ -1206,6 +1240,12 @@ html.animations-disabled *::after {
   text-align: left;
   border: none;
   border-bottom: 1px solid var(--md-pre-border);
+}
+
+/* Cells line up on the table's side; each cell still orders its own text. */
+.markdown-dark .md-table[dir="rtl"] th,
+.markdown-dark .md-table[dir="rtl"] td {
+  text-align: right;
 }
 
 .markdown-dark .md-table thead th {

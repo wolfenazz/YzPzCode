@@ -1,7 +1,7 @@
 {
   "name": "yzpzcode",
   "private": true,
-  "version": "5.50.0",
+  "version": "5.51.0",
   "type": "module",
   "scripts": {
     "dev": "node scripts/ensure-drawio.mjs && vite --configLoader runner",
@@ -19,6 +19,7 @@
     "test:editor": "node --test scripts/test-editor-workbench.mjs",
     "test:browser": "node --test scripts/browser.test.mjs",
     "test:html-preview": "node --test scripts/html-preview.test.mjs",
+    "test:markdown-direction": "node --test scripts/markdown-direction.test.mjs",
     "test:device": "node --test scripts/device.test.mjs",
     "test:writing": "node --test scripts/writing.test.mjs",
     "test:presentation": "node --test scripts/presentation.test.mjs",

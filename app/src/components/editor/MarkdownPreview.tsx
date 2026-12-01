@@ -1,7 +1,8 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Marked, type RendererObject, type Tokens } from 'marked';
 import hljs from 'highlight.js';
+import { applyTextDirection } from '../../utils/markdownDirection';
 
 interface MarkdownPreviewProps {
   content: string;
@@ -472,6 +473,11 @@ const MarkdownPreviewInner: React.FC<MarkdownPreviewProps> = ({ content, filePat
   // the headings update below) and wipe the hydrated image `src`s.
   const innerHtml = useMemo(() => ({ __html: html }), [html]);
 
+  // Before paint, so mixed Arabic/English text never flashes in the wrong direction.
+  useLayoutEffect(() => {
+    if (containerRef.current) applyTextDirection(containerRef.current);
+  }, [html]);
+
   useEffect(() => {
     const elements = containerRef.current?.querySelectorAll<HTMLHeadingElement>('h1, h2, h3');
     setHeadings(elements ? Array.from(elements).map((element) => ({ text: element.textContent ?? '', level: Number(element.tagName.slice(1)) })) : []);
@@ -585,7 +591,7 @@ const MarkdownPreviewInner: React.FC<MarkdownPreviewProps> = ({ content, filePat
           containerRef.current?.querySelectorAll<HTMLHeadingElement>('h1, h2, h3')[index]?.scrollIntoView({ block: 'start' });
         }} className="max-w-[65%] min-w-0 truncate rounded border border-[var(--border-primary)] bg-[var(--bg-secondary)] px-2 py-1 text-[10px] cursor-pointer">
           <option value="" disabled>On this page</option>
-          {headings.map((heading, index) => <option key={index} value={index}>{`${'\u00a0\u00a0'.repeat(Math.max(0, heading.level - 1))}${heading.text}`}</option>)}
+          {headings.map((heading, index) => <option key={index} value={index} dir="auto">{`${'\u00a0\u00a0'.repeat(Math.max(0, heading.level - 1))}${heading.text}`}</option>)}
         </select>}
       </div>
       <article ref={containerRef} className="md-content" dangerouslySetInnerHTML={innerHtml} />
